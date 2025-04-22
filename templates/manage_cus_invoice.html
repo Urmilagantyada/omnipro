@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>OmniPro Pvt Ltd</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css" rel="stylesheet" crossorigin="anonymous" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/js/all.min.js" crossorigin="anonymous"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&display=swap" rel="stylesheet">
+
+        <style>
+            .sort-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 0;
+                margin: 0;
+                font-size: 16px; /* Adjust the size as needed */
+                color: inherit; /* Use the color of the surrounding text */
+            }
+            
+            .sort-btn:focus {
+                outline: none; /* Remove the focus outline when the button is clicked */
+            }
+            </style>
+            
+    </head>
+    <body class="sb-nav-fixed">
+        {%include "header.html"%}
+
+                
+                <main>
+                    <div class="card-header">
+
+                                
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h2 style="color: #20B2AA; margin-left:500px;">CUSTOMER INVOICE ITEMS</h2>
+                            <div class="d-flex align-items-center">
+                                <form method="GET" action="{{ url_for('manage_cus_invoice') }}" class="d-flex align-items-center" style="gap: 5px;">
+                                    <label for="filter" class="mr-2" style="margin-right: 10px;">Filter By:</label>
+                                    <select name="filter_column" id="filter" class="form-control form-control-sm" style="margin-right: 10px;">
+                                        <option value="customer_name" {% if filter_column == 'customer_name' %}selected{% endif %}>Customer Name</option>
+                                        <option value="po_no" {% if filter_column == 'po_no' %}selected{% endif %}>P.O No	</option>
+                                        <option value="cust_part_no" {% if filter_column == 'cust_part_no' %}selected{% endif %}>Customer Part No</option>
+                                        <option value="mfr_part_no" {% if filter_column == 'mfr_part_no' %}selected{% endif %}>MFR Part No</option>
+                                        <option value="manufacturer" {% if filter_column == 'manufacturer_name' %}selected{% endif %}>Manufacturer</option>
+                                        <option value="qty" {% if filter_column == 'qty' %}selected{% endif %}>Qty Ordered</option>
+                                        <option value="qty_ship" {% if filter_column == 'qty_ship' %}selected{% endif %}>Qty Shipped</option>
+                                        <option value="qty_bo" {% if filter_column == 'qty_bo' %}selected{% endif %}>Qty B/O</option>
+                                        <option value="item_price" {% if filter_column == 'item_price' %}selected{% endif %}>Item Unit Price</option>
+                                        <option value="item_value" {% if filter_column == 'item_value' %}selected{% endif %}>item value</option>
+
+                                    </select>
+                                    <label for="search" class="mb-0" style="margin-right: 5px; font-size: 0.85rem;">Search:</label>
+                                    <input type="text" id="search" name="search_query" value="{{ search_query }}" 
+                                           class="form-control form-control-sm" style="padding: 5px; font-size: 0.85rem; border-radius: 5px;">
+                                    <button type="submit" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.85rem; border-radius: 5px;">
+                                        Search
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            
+                        </div>
+                        
+                        
+                    </div>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <th>S.No</th>
+                                                <th scope="col">
+                                                    Customer Name
+                                                    <button class="sort-btn" onclick="sortTable(1, 'asc')">▲</button>
+                                                    <button class="sort-btn" onclick="sortTable(1, 'desc')">▼</button>
+                                                </th>
+                                                <th>P.O No</th>
+                                                <th>Customer Part No</th>
+                                                <th>MFR Part No</th>
+                                                <th>Manufacturer</th>
+                                                <th>Qty Ordered</th>
+                                                <th>Qty Shiped</th>
+                                                <th>Qty B/O</th>
+                                                <th scope="col">
+                                                    Item Unit Price 
+                                                    <button class="sort-btn" onclick="sortTable(9, 'asc')">▲</button>
+                                                    <button class="sort-btn" onclick="sortTable(9, 'desc')">▼</button>
+                                                </th>
+                                                
+                                                <th>Item Value/Amount in US$</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        
+                                        <tbody>
+                                            {% for record in customer_invoice_items %}
+                                            <tr>
+                                                <td>{{ loop.index }}</td>
+                                                <td>{{ record[1] }}</td>
+                                                <td>{{ record[2] }}</td>
+                                                <td>{{ record[3] }}</td>
+                                                <td>{{ record[4] }}</td>
+                                                <td>{{ record[5] }}</td>
+                                                <td>{{ record[6] }}</td>
+                                                <td>{{ record[7] }}</td>
+                                                <td>{{ record[8] }}</td>
+                                                <td>{{ record[9] }}</td>
+                                                <td>{{ record[10] }}</td>
+                                                
+                                               
+                                               
+                                                
+                                                <td>
+                                                    <a href="/update_cus_invoice/{{ record[0] }}" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#modaledit{{ record[0] }}">Edit</a>
+                                                    <a href="/delete_cus_invoice/{{ record.0 }}" onclick="return confirm('Are Sure Want To Deleted ?')" class="btn btn-danger btn-sm">Delete</a>
+
+                                                </td>
+                                           </tr>
+
+                                           <div id="modaledit{{ record[0] }}" class="modal fade" role="dialog">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h4 class="modal-title">Update Invoice</h4>
+                                                        <span class="b" style="width: 30px; cursor: pointer; font-size: 24px; padding: 5px; display: inline-block; text-align: center; font-weight: bold;" data-dismiss="modal">x</span>
+
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <form action="{{ url_for('update_cus_invoice') }}" method="post">
+                                                            <input type="hidden" name="id" value="{{ record[0] }}">
+                                                            <!-- <div class="form-group">
+                                                                <label>Customer Name</label>
+                                                                <select class="form-control" id="customer_name" name="customer_name">
+                                                                    {% for branch in customer_name %}
+                                                                        <option value="{{ branch[0] }}" {% if branch[0] == record[1] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div> -->
+
+                                                            <div class="form-group ">
+                                                                <label for="customer_name">Customer Name</label>
+                                                                <input type="text" class="form-control" name="customer_name" value="{{ record[1] }}" readonly>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label>P.O No</label>
+                                                                <!-- <input type="text" class="form-control" name="supplier_name" value="{{ record[1] }}" > -->
+                                                                <select class="form-control" id="po_no" name="po_no">
+                                                                    {% for branch in customer_invoice %}
+                                                                        <option value="{{ branch[0] }}" {% if branch[0] == record[2] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>Customer Part No</label>
+                                                                <!-- <input type="text" class="form-control" name="supplier_name" value="{{ record[1] }}" > -->
+                                                                <select class="form-control" id="cust_part" name="cust_part">
+                                                                    {% for branch in cust_part_no %}
+                                                                        <option value="{{ branch[0] }}" {% if branch[0] == record[3] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>MFR Part No</label>
+                                                                <!-- <input type="text" class="form-control" name="supplier_name" value="{{ record[1] }}" > -->
+                                                                <select class="form-control" id="mfr_part_no" name="mfr_part_no">
+                                                                    {% for branch in part_no %}
+                                                                        <option value="{{ branch[0] }}" {% if branch[0] == record[4] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+                                                            
+
+                                                            
+                                                            
+                                                            
+                                                           
+
+                                                            <div class="form-group">
+                                                                <label>Manufacturer</label>
+                                                                <!-- <input type="text" class="form-control" name="supplier_name" value="{{ record[1] }}" > -->
+                                                                <select class="form-control" id="manufacturer" name="manufacturer">
+                                                                    {% for branch in manufacturer_name %}
+                                                                        <option value="{{ branch[0] }}" {% if branch[0] == record[5] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+                                                            
+                                                            
+                                                            <div class="form-group">
+                                                                <label>Quantity Ordered	</label>
+                                                                <input type="text" class="form-control" name="qty_order" value="{{ record[6] }}" required>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>Qty ShipPed	</label>
+                                                                <input type="text" class="form-control" name="qty_ship" value="{{ record[7] }}" required>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>Qty B/O	</label>
+                                                                <input type="text" class="form-control" name="qty_b" value="{{ record[8] }}" required>
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>Item Unit Price		</label>
+                                                                <input type="text" class="form-control" name="unit_price" value="{{ record[9] }}" required>
+                                                            </div><div class="form-group">
+                                                                <label>Item Value/Amount in US$	</label>
+                                                                <input type="text" class="form-control" name="item_value" value="{{ record[10] }}" required>
+                                                            </div>
+                                                            <button type="submit" class="btn btn-primary">Update</button>
+                                                        </form>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                            {% endfor %}
+                                                
+                                              
+                                           
+                                           
+                                           
+                                            
+                                        </tbody>
+                                    </table>
+                                   
+                                    
+                            </div>
+                            
+                        </div>
+                        
+                    </div>
+                   
+                
+
+                        </main>
+                       
+               {%include "footer.html"%}
+               {% include "sorting.html" %}   
+          
+        <script src="https://code.jquery.com/jquery-3.5.1.min.js" crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="js/scripts.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="assets/demo/chart-area-demo.js"></script>
+        <script src="assets/demo/chart-bar-demo.js"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+        <script src="assets/demo/datatables-demo.js"></script>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                // Get the input elements
+                const qtyOrderedInput = document.querySelector('input[name="qty_order"]'); // Quantity Ordered
+                const qtyShippedInput = document.querySelector('input[name="qty_ship"]'); // Qty Shipped
+                const qtyBOInput = document.querySelector('input[name="qty_b"]');         // Qty B/O
+                const unitPriceInput = document.querySelector('input[name="unit_price"]');// Item Unit Price
+                const itemValueInput = document.querySelector('input[name="item_value"]');// Item Value/Amount in US$
+        
+                // Function to calculate Qty B/O
+                function calculateQtyBO() {
+                    const qtyOrdered = parseFloat(qtyOrderedInput.value) || 0;
+                    const qtyShipped = parseFloat(qtyShippedInput.value) || 0;
+                    const qtyBO = qtyOrdered - qtyShipped;
+                    qtyBOInput.value = qtyBO >= 0 ? qtyBO.toFixed(2) : 0; // Ensure Qty B/O is non-negative
+                }
+        
+                // Function to calculate Item Value/Amount in US$
+                function calculateItemValue() {
+                    const qtyShipped = parseFloat(qtyShippedInput.value) || 0;
+                    const unitPrice = parseFloat(unitPriceInput.value) || 0;
+                    const itemValue = qtyShipped * unitPrice;
+                    itemValueInput.value = itemValue.toFixed(2); // Update Item Value with 2 decimal places
+                }
+        
+                // Attach event listeners
+                qtyOrderedInput.addEventListener('input', calculateQtyBO);
+                qtyShippedInput.addEventListener('input', () => {
+                    calculateQtyBO();
+                    calculateItemValue();
+                });
+                unitPriceInput.addEventListener('input', calculateItemValue);
+            });
+        </script>
+        
+
+
+
+
+
+
+
+        <script>
+            $(document).ready(function() {
+                // Set the active link on page load based on the current URL
+                var currentPath = window.location.pathname;
+                $('.sb-sidenav .nav-link').each(function() {
+                    var linkPath = $(this).attr('href');
+                    if (currentPath.indexOf(linkPath) !== -1) {
+                        $(this).addClass('active');
+                    }
+                });
+        
+                // Update the active link on click
+                $('.sb-sidenav .nav-link').on('click', function() {
+                    $('.sb-sidenav .nav-link').removeClass('active');
+                    $(this).addClass('active');
+                });
+            });
+        </script>
+
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel"> Add Contact </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{{ url_for('add_supplier_contact') }}" >
+                    <div class="form-group">
+                        <label for="modal-name"> Supplier Name</label>
+                        <select class="form-control" id="supplier_name" name="supplier_name">
+                            {% for branch in contact %}
+                            <option value="{{ branch[1] }}">{{ branch[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-email">Contact Person </label>
+                        <input type="text" class="form-control" id="contact_person" name="contact_person" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-email">Contact Number</label>
+                        <input type="number" class="form-control" id="contact_number" name="contact_number" >
+                    </div>   
+                    
+                    <div class="form-group">
+                        <label for="modal-email">Email</label>
+                        <input type="email" class="form-control" id="modal-email" name="email" >
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-email">Skype</label>
+                        <input type="text" class="form-control" id="skype" name="skype" >
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-email">Added By</label>
+                        <input type="text" class="form-control" id="addedby" name="addedby" >
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+    </body>
+</html>

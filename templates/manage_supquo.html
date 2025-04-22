@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>OmniPro Pvt Ltd</title>
+        <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css" rel="stylesheet" crossorigin="anonymous" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/js/all.min.js" crossorigin="anonymous"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&display=swap" rel="stylesheet">
+
+        <style>
+            .sort-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 0;
+                margin: 0;
+                font-size: 16px; /* Adjust the size as needed */
+                color: inherit; /* Use the color of the surrounding text */
+            }
+            
+            .sort-btn:focus {
+                outline: none; /* Remove the focus outline when the button is clicked */
+            }
+            </style>
+            
+    </head>
+    <body class="sb-nav-fixed">
+       
+            {% include 'header.html'%}
+                
+                <main>
+                    
+                        <div class="card ">
+                            
+                            <div class="card-header" style="padding: 20px 50px; height: 50px;">
+                                <div class="d-flex justify-content-between align-items-center h-100">
+                                    <a href="{{ url_for('export_supquo_data') }}">
+                                        <button type="button" class="btn btn-success" 
+                                                style="padding: 5px 10px; font-size: 0.85rem; border-radius: 5px;">
+                                            Export
+                                        </button>
+                                    </a>
+                                    <h2 style="color: #20B2AA;margin-left:300px"> SUPPLIER QUOTE RFQ ITEMS</h2>
+                                    <!-- Right-side Search form -->
+
+                                   
+                                    <div class="d-flex align-items-center">
+                                        <form method="GET" action="{{ url_for('manage_supquo') }}" class="d-flex align-items-center" style="gap: 5px;">
+                                            <label for="filter" class="mr-2" style="margin-right: 10px;">Filter By:</label>
+                                            <select name="filter_column" id="filter" class="form-control form-control-sm" style="margin-right: 10px;">
+                                                <option value="rfq_number" {% if filter_column == 'rfq_no' %}selected{% endif %}>RFQ Number</option>
+                                                <option value="manufacturer_part_no" {% if filter_column == 'manufacturer_part_no' %}selected{% endif %}>Manufacturer Part No</option>
+                                                <option value="req_quantity" {% if filter_column == 'req_quantity' %}selected{% endif %}>Required Quantity</option>
+                                                <option value="man_name" {% if filter_column == 'man_name' %}selected{% endif %}>RFQ Manfactured </option>
+                                                <option value="supplier_name" {% if filter_column == 'supplier_name' %}selected{% endif %}>Supplier Name</option>
+                                                <option value="supplier_contact" {% if filter_column == 'supplier_contact' %}selected{% endif %}>Supplier Contact</option>
+                                                <option value="stock" {% if filter_column == 'stock' %}selected{% endif %}>Stock</option>
+                                                <option value="manufacturer_name" {% if filter_column == 'manufacturer_name' %}selected{% endif %}>Manufacturer Name</option>
+                                                <option value="date_code" {% if filter_column == 'date_code' %}selected{% endif %}>Date Code</option>
+                                                <option value="rfq_date" {% if filter_column == 'rfq_date' %}selected{% endif %}>RFQ Date</option>
+                                                <option value="follow_up_date" {% if filter_column == 'follow_up_date' %}selected{% endif %}>Follow-Up Date</option>
+                                                <option value="supplier_quote" {% if filter_column == 'supplier_quote' %}selected{% endif %}>Supplier Quote</option>
+                                                <option value="quote_date" {% if filter_column == 'quote_date' %}selected{% endif %}>Supplier Quote Date</option>
+                                                <option value="follow_date" {% if filter_column == 'follow_date' %}selected{% endif %}>Supplier Quote Follow-Up Date</option>
+                                            </select>
+                                            <label for="search_type" class="mr-2">Search Type:</label>
+                                            <select name="search_type" id="search_type" class="form-control form-control-sm" style="margin-right: 10px;">
+                                                <option value="starts_with" {% if search_type == 'starts_with' %}selected{% endif %}>Starts With</option>
+                                                <option value="contains" {% if search_type == 'contains' %}selected{% endif %}>Contains</option>
+                                                <option value="ends_with" {% if search_type == 'ends_with' %}selected{% endif %}>Ends With</option>
+                                            </select>
+                                            <label for="search" class="mb-0" style="margin-right: 5px; font-size: 0.85rem;">Search:</label>
+                                            <input type="text" id="search" name="search" value="{{ search_query }}" 
+                                                   class="form-control form-control-sm" style="padding: 5px; font-size: 0.85rem; border-radius: 5px;">
+                                                   <label for="from_date" class="mr-2" style="margin-right: 10px;">From Date:</label>
+                                                   <input type="date" id="from_date" name="from_date" class="form-control form-control-sm" style="margin-right: 10px;">
+                                                   <label for="to_date" class="mr-2" style="margin-right: 10px;">To Date:</label>
+                                                   <input type="date" id="to_date" name="to_date" class="form-control form-control-sm">
+                                                    <button type="submit" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.85rem; border-radius: 5px;">
+                                                Search
+                                            </button>
+                                        </form>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                               
+                            <div id="dynamic_table_">
+                                
+                                <table class="table table-bordered" id="dynamic_table_">
+                                    <thead>
+                                            <tr>
+                                                
+                                               
+                                                <th scope="col">S.No</th>
+                                                <th scope="col">RFQ Number</th>
+                                                <th scope="col">Manufacturer Part No </th>
+                                                <th scope="col"> Required Quantity </th>
+                                                <th scope="col">RFQ Manufacturer Name </th>
+                                               
+
+                                                <th scope="col">
+                                                    Supplier Name
+                                                    <button class="sort-btn" onclick="sortTable(5, 'asc')">▲</button>
+                                                    <button class="sort-btn" onclick="sortTable(5, 'desc')">▼</button>
+                                                </th>
+
+                                              
+                                                
+                                                <th scope="col">Contact</th>
+                                                
+                                                
+                                                
+                                                <th scope="col">Stock</th>
+                                                <th scope="col">Manufacturer Name </th>
+            
+
+                                                <th scope="col">Date Code</th>
+                                                <th scope="col">RFQ Date</th>
+                                                <th scope="col">Follow-Up Date</th>
+                                                <th scope="col">Supplier Quote</th>
+                                                <th scope="col">Supplier Quote Date</th>
+                                                <th scope="col">Follow Up Date</th>
+                                                
+                                               
+                                                <th scope="col">Action</th>
+                                            </tr>
+                                        </thead>
+                                        
+                                        <tbody>
+                                            {% for record in supplier_rfq_details %}
+                                            <tr>
+                                                <td>{{loop.index}}</td>
+                                                <td class="{% if record[15] == 'close' %} text-success {% endif %}">{{ record[1] }}</td>
+                                                <td>{{ record[2] }}</td>
+                                                <td>{{ record[3] }}</td>
+                                                <td>{{ record[4] }}</td>
+                                                <td>{{ record[5] }}</td>
+                                                <td>{{ record[6] }}</td>
+                                                <td>{{ record[7] }}</td>
+                                                <td>{{ record[8] }}</td>
+                                                <td>{{ record[9] }}</td>
+                                                <td>{{ record[10] }}</td>
+                                                <td>{{ record[11] }}</td>
+                                                <td>{{ record[12] }}</td>
+                                                <td>{{ record[13] }}</td>
+                                                <td>{{ record[14] }}</td>
+                                              
+                                                
+                                                
+                                                
+                                               
+                                               
+                                                
+                                                <td>
+                                                    <!-- <a href="/update_supquorfq/{{record.0}}" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#modaledit{{record.0}}">Edit</a>
+                                                    <a href="/delete_sup_quote_rfq/{{ record.0 }}" onclick="return confirm('Are Sure Want To Deleted ?')" class="btn btn-danger btn-sm">Delete</a> -->
+                                                    <a href="/update_supquo/{{record.0}}" class="btn btn-warning btn-sm"
+                                                    data-toggle="modal" data-target="#modaledit{{record.0}}"
+                                                    style="position: relative; display: inline-block; cursor: pointer;"
+                                                    onmouseover="this.querySelector('.tooltiptext').style.visibility = 'visible'; this.querySelector('.tooltiptext').style.opacity = '1';"
+                                                    onmouseout="this.querySelector('.tooltiptext').style.visibility = 'hidden'; this.querySelector('.tooltiptext').style.opacity = '0';">
+                                                    <i class="fas fa-edit"></i>
+                                                    <span class="tooltiptext" style="
+                                                        visibility: hidden;
+                                                        width: 100px;
+                                                        background-color: black;
+                                                        color: #fff;
+                                                        text-align: center;
+                                                        border-radius: 5px;
+                                                        padding: 5px;
+                                                        position: absolute;
+                                                        z-index: 1;
+                                                        bottom: 125%;
+                                                        left: 50%;
+                                                        margin-left: -50px;
+                                                        opacity: 0;
+                                                        transition: opacity 0.3s;
+                                                    ">Edit</span>
+                                                 </a>
+                                                 
+                                                 <!-- Delete Button -->
+                                                 <a href="/delete_sup_quote_rfq/{{ record.0 }}" onclick="return confirm('Are you sure you want to delete?');" class="btn btn-danger btn-sm"
+                                                    style="position: relative; display: inline-block; cursor: pointer;"
+                                                    onmouseover="this.querySelector('.tooltiptext').style.visibility = 'visible'; this.querySelector('.tooltiptext').style.opacity = '1';"
+                                                    onmouseout="this.querySelector('.tooltiptext').style.visibility = 'hidden'; this.querySelector('.tooltiptext').style.opacity = '0';">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                    <span class="tooltiptext" style="
+                                                        visibility: hidden;
+                                                        width: 100px;
+                                                        background-color: black;
+                                                        color: #fff;
+                                                        text-align: center;
+                                                        border-radius: 5px;
+                                                        padding: 5px;
+                                                        position: absolute;
+                                                        z-index: 1;
+                                                        bottom: 125%;
+                                                        left: 50%;
+                                                        margin-left: -50px;
+                                                        opacity: 0;
+                                                        transition: opacity 0.3s;
+                                                    ">Delete</span>
+                                                 </a>
+                                                 <a href="/customer_quote/{{ record[0] }}" class="btn btn-info btn-sm"
+                                                 data-toggle="modal" data-target="#modaleditquote{{ record[0] }}"
+                                                 style="position: relative; display: inline-block; cursor: pointer;"
+                                                 onmouseover="this.querySelector('.tooltiptext').style.visibility = 'visible'; this.querySelector('.tooltiptext').style.opacity = '1';"
+                                                 onmouseout="this.querySelector('.tooltiptext').style.visibility = 'hidden'; this.querySelector('.tooltiptext').style.opacity = '0';">
+                                                 S
+                                                 <span class="tooltiptext" style="
+                                                     visibility: hidden;
+                                                     width: 120px;
+                                                     background-color: black;
+                                                     color: #fff;
+                                                     text-align: center;
+                                                     border-radius: 5px;
+                                                     padding: 5px;
+                                                     position: absolute;
+                                                     z-index: 1;
+                                                     bottom: 125%;
+                                                     left: 50%;
+                                                     margin-left: -60px;
+                                                     opacity: 0;
+                                                     transition: opacity 0.3s;
+                                                 ">Add Quote</span>
+                                              </a>
+
+                                              <button class="btn btn-info btn-sm" 
+                                              style="position: relative; display: inline-block; cursor: pointer;"
+                                              onclick="sendMailConfirmation('{{ record[0] }}')">
+                                          Send Mail
+                                          <span class="tooltiptext" style="
+                                              visibility: hidden;
+                                              width: 120px;
+                                              background-color: black;
+                                              color: #fff;
+                                              text-align: center;
+                                              border-radius: 5px;
+                                              padding: 5px;
+                                              position: absolute;
+                                              z-index: 1;
+                                              bottom: 125%;
+                                              left: 50%;
+                                              margin-left: -60px;
+                                              opacity: 0;
+                                              transition: opacity 0.3s;
+                                          ">Send Mail to Supplier</span>
+                                      </button>
+                                      
+                                              
+
+                                            
+
+
+
+
+                                                </td>
+                                                
+                                           </tr>
+
+                                           
+                                           <div id="modaledit{{ record[0] }}" class="modal fade" role="dialog">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h4 class="modal-title">Update Supquorfq</h4>
+                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                            <span aria-hidden="true">&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    
+                                                    <div class="modal-body">
+                                                        <form action="{{ url_for('update_supquo') }}" method="POST">
+                                                            <input type="hidden" name="id" value="{{ record[0] }}">
+                                                           
+
+
+
+                                                             <div class="form-group ">
+                                                                <label for="rfq_number">RFQ Number</label>
+                                                                <input type="text" class="form-control" name="RFQno" value="{{ record[1] }}" readonly>
+                                                            </div>
+                                                            <div class="form-group ">
+                                                                <label for="manfacturedpartno">Manufacturer Part Number</label>
+                                                                <input type="text" class="form-control" name="manfacturedpartno" value="{{ record[2] }}" readonly>
+                                                            </div>
+                                                            <div class="form-group ">
+                                                                <label for="req_quantity">Required Quantity</label>
+                                                                <input type="text" class="form-control" name="req_quantity" value="{{ record[3] }}" readonly>
+                                                            </div>
+                                                            <div class="form-group ">
+                                                                <label for="man_name">manufacturer name </label>
+                                                                <input type="text" class="form-control" name="man_name" value="{{ record[4] }}" readonly>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label>Supplier Name</label>
+                                                                <!-- <input type="text" class="form-control" name="supplier_name" value="{{ record[1] }}" > -->
+                                                                <select class="form-control" id="supplier_name" name="supplier_name">
+                                                                    {% for branch in customers%}
+                                                                        <option value="{{ branch[1] }}" {% if branch[1] == record[5] %} selected {% endif %}>{{ branch[1] }}</option>
+                                                                    {% endfor %}
+                                                                </select>
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label for="supplier_Contact"><b>Supplier Contact:</b></label>
+                                                                <select class="form-control" id="supplier_Contact" name="supplier_Contact">
+                                                                    {% for branch in contact%}
+                                                                    <option value="{{ branch[0] }}" {% if branch[0] == record[6] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                {% endfor %}                                                                </select>
+                                                            </div>
+                                                            
+                                                            
+                                                            <div class="form-group">
+                                                                <label>Stock </label>
+                                                                <input type="number" class="form-control" name="stock" value="{{ record[7] }}">
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>manufacturer_name</label>
+                                                                <select class="form-control" id="manufacturer_name" name="manufacturer_name">
+                                                                    {% for branch in suppliers%}
+                                                                    <option value="{{ branch[0] }}" {% if branch[0] == record[8] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                {% endfor %}  </select>
+                                                            </div>
+                                                            
+                                                            <div class="form-group">
+                                                                <label for="dateCode">date code</label>
+                                                                <input id="dateCode" type="text" class="form-control" name="date_code" value="{{ record[9] }}">
+                                                            </div>
+
+                                                            <div class="form-group">
+                                                                <label>rfq_date</label>
+                                                                <input type="date" class="form-control" name="rfq_date" value="{{ record[10] }}">
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>follow_up_date </label>
+                                                                <input type="date" class="form-control" name="follow_up_date" value="{{ record[11] }}">
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>Supplier Quote</label>
+                                                                <input type="text" class="form-control" name="supplier_quote" value="{{ record[12] }}">
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>Supplier Quote Date</label>
+                                                                <input type="date" class="form-control quote-date" name="quote_date_" value="{{ record[13] }}" onchange="setFollowUpMinDate(this)">
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>Follow Up Date</label>
+                                                                <input type="date" class="form-control follow-date" name="follow_date_" value="{{ record[14] }}">
+                                                            </div>
+                                                          
+    <div class="form-group">
+        <label for="status">Status</label>
+        <select class="form-control" id="status" name="status">
+            <option value="open" {% if record[5] == "open" %} selected {% endif %}>Open</option>
+            <option value="close" {% if record[5] == "close" %} selected {% endif %}>Close</option>
+        </select>
+    </div>
+                                                              
+                                                            <button type="submit" class="btn btn-primary">Update</button>
+                                                        </form>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+
+
+
+
+
+
+
+
+
+                                        <div class="modal fade" id="modaleditquote{{ record[0] }}" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                            <div style="cursor: grab; width:500px;" class="modal-dialog" role="document" id="draggable-modal">
+                                                <div id="modal-header" class="modal-content" style="width:10
+                                                00px">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="exampleModalLabel">Add Supplier Quote</h5>
+                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                            <span aria-hidden="true">&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <form method="post" action="{{ url_for('supplier_rfq_quote') }}" enctype="multipart/form-data">
+                                                            <input type="hidden" name="id" value="{{ record[0] }}">
+                                        
+                                                            <div class="form-group">
+                                                                <label for="modal-email">Supplier Quote</label>
+                                                                <textarea class="form-control" id="supplier_quote" name="supplier_quote" placeholder="Enter supplier_quote" rows="5">{{ record[12] }}</textarea>
+                                                            </div>
+                                        
+                                                            <div class="form-group">
+                                                                <label>Supplier Quote Date</label>
+                                                                <input type="date" class="form-control quote-date" name="quote_date_" value="{{ record[13] }}" onchange="setFollowUpMinDate(this)">
+                                                            </div>
+                                                            <div class="form-group">
+                                                                <label>Follow Up Date</label>
+                                                                <input type="date" class="form-control follow-date" name="follow_date_" value="{{ record[14] }}">
+                                                            </div>
+                                                            
+                                        
+                                                            <div class="form-group">
+                                                                <label for="status"><b>Status:</b></label>
+                                                                <select class="form-control" id="status" name="status" required onchange="convertDropdownToUppercase(this)">
+                                                                    <option value="open">Open</option>
+                                                                    <option value="close">Close</option>
+                                                                    <!-- Add more options as needed -->
+                                                                </select>
+                                                            </div>
+                                                            
+                                                            
+                                                            
+                                        
+                                                            <button type="submit" class="btn btn-primary">Submit</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                            {% endfor %}
+                                                
+                                              
+                                           
+                                           
+                                           
+                                            
+                                        </tbody>
+                                    </table>
+                                   
+                                    
+                            </div>
+                            
+                        </div>
+                        
+                    </div>
+                   
+                
+
+                        </main>
+                       
+                <footer class="py-4 bg-light mt-auto">
+                    <div class="container-fluid">
+                        <div class="d-flex align-Items-center justify-content-between small">
+                            <div class="text-muted">Copyright &copy;  OmniPro Pvt Ltd</div>
+                            <div>
+                                <!-- <a href="#">Privacy Policy</a>
+                                &middot; -->
+                                <a href="#">Aeries Soft Tech Solution </a>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+        <script src="https://code.jquery.com/jquery-3.5.1.min.js" crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="js/scripts.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="assets/demo/chart-area-demo.js"></script>
+        <script src="assets/demo/chart-bar-demo.js"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+        <script src="assets/demo/datatables-demo.js"></script>
+
+
+       
+     
+    
+<script>
+    function sendMailConfirmation(rfqId) {
+        if (!rfqId) {
+            alert('Invalid RFQ ID.');
+            return;
+        }
+
+        // Confirmation Alert
+        if (confirm('Are you sure you want to send the mail?')) {
+            fetch('/send_mail', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rfq_no: rfqId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    alert(data.message || 'Mail successfully sent!');
+                }
+            })
+            .catch(error => {
+                alert('Failed to send mail. Please try again.');
+                console.error('Error:', error);
+            });
+        }
+    }
+</script>
+     
+
+        <script>
+            const modal = document.getElementById('draggable-modal');
+            const header = document.getElementById('modal-header');
+        
+            let isDragging = false;
+            let offsetX, offsetY;
+        
+            header.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                offsetX = e.clientX - modal.offsetLeft;
+                offsetY = e.clientY - modal.offsetTop;
+                header.style.cursor = 'grabbing';
+            });
+        
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    modal.style.position = 'absolute';
+                    modal.style.left = `${e.clientX - offsetX}px`;
+                    modal.style.top = `${e.clientY - offsetY}px`;
+                }
+            });
+        
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+                header.style.cursor = 'grab';
+            });
+        </script>
+            
+
+        <script>
+            $(document).ready(function() {
+                // Set the active link on page load based on the current URL
+                var currentPath = window.location.pathname;
+                $('.sb-sidenav .nav-link').each(function() {
+                    var linkPath = $(this).attr('href');
+                    if (currentPath.indexOf(linkPath) !== -1) {
+                        $(this).addClass('active');
+                    }
+                });
+        
+                // Update the active link on click
+                $('.sb-sidenav .nav-link').on('click', function() {
+                    $('.sb-sidenav .nav-link').removeClass('active');
+                    $(this).addClass('active');
+                });
+            });
+        </script>
+
+
+
+        <script> 
+            // Function to populate Supplier Names in the dropdown
+            function populateSupplierNames(selector) {
+                $.ajax({
+                    url: '/fetch_suppliers', // Flask endpoint to fetch supplier names
+                    method: 'GET',
+                    success: function (suppliers) {
+                        const dropdown = $(selector);
+                        dropdown.empty(); // Clear existing options
+                        dropdown.append('<option value="" disabled selected>Select Supplier</option>');
+        
+                        // Populate supplier names
+                        suppliers.forEach(supplier => {
+                            dropdown.append(`<option value="${supplier.supplier_name}">${supplier.supplier_name}</option>`);
+                        });
+                    },
+                    error: function () {
+                        alert('Failed to load suppliers. Please try again.');
+                    }
+                });
+            }
+        
+            // Event Listener to Fetch Contact Persons Based on Supplier Selection
+            $(document).on('change', '.supplier-name', function () {
+                const supplierName = $(this).val();
+                const contactDropdown = $(this)
+                    .closest('.form-group') // Get the current supplier's form group
+                    .next('.form-group') // Move to the next form group
+                    .find('.contact-person'); // Find the contact-person dropdown
+        
+                if (supplierName) {
+                    $.ajax({
+                        url: '/fetch_contact', // Flask endpoint to fetch contact persons
+                        method: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ supplier_name: supplierName }),
+                        success: function (contacts) {
+                            contactDropdown.empty(); // Clear existing options
+                            contactDropdown.append('<option value="" disabled selected>Select Contact Person</option>');
+        
+                            // Populate contact persons
+                            contacts.forEach(contact => {
+                                contactDropdown.append(`<option value="${contact.contact_person}">${contact.contact_person}</option>`);
+                            });
+                        },
+                        error: function () {
+                            alert('Failed to fetch contact persons. Please try again.');
+                        }
+                    });
+                } else {
+                    contactDropdown.empty(); // Clear if no supplier is selected
+                    contactDropdown.append('<option value="" disabled selected>Select Contact Person</option>');
+                }
+            });
+        
+            // Function to Populate Supplier Names on Page Load
+            $(document).ready(function () {
+                $('.supplier-name').each(function () {
+                    populateSupplierNames(this);
+                });
+            });
+        </script>
+        
+
+
+
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                // Function to set default and min values on modal show
+                $('.modal').on('shown.bs.modal', function () {
+                    const today = new Date().toISOString().split('T')[0];
+                    $(this).find('.quote-date').each(function() {
+                        // Set default and max values for quote date fields
+                        $(this).val(today);
+                        $(this).attr('max', today);
+                    });
+                    $(this).find('.follow-date').each(function() {
+                        // Set the minimum date for follow-up date fields to today
+                        $(this).attr('min', today);
+                    });
+                });
+            });
+        
+            function setFollowUpMinDate(inputElement) {
+                // Get the value of the selected customer quote date
+                const quoteDate = inputElement.value;
+                // Set the minimum date for the corresponding follow-up date
+                $(inputElement).closest('.modal').find('.follow-date').attr('min', quoteDate);
+            }
+        </script>       
+
+
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                // Function to set default and min values on modal show
+                $('.modal').on('shown.bs.modal', function () {
+                    const today = new Date().toISOString().split('T')[0];
+                    $(this).find('.quote-date').each(function() {
+                        // Set default and max values for quote date fields
+                        $(this).val(today);
+                        $(this).attr('max', today);
+                    });
+                    $(this).find('.follow-date').each(function() {
+                        // Set the minimum date for follow-up date fields to today
+                        $(this).attr('min', today);
+                    });
+                });
+            });
+        
+            function setFollowUpMinDate(inputElement) {
+                // Get the value of the selected customer quote date
+                const quoteDate = inputElement.value;
+                // Set the minimum date for the corresponding follow-up date
+                $(inputElement).closest('.modal').find('.follow-date').attr('min', quoteDate);
+            }
+        </script>      
+        
+        
+        <script>
+            // Bind an event handler to the change event of the customer dropdown
+            $('#supplier_name').on('change', function () {
+                // Capture the value of the selected customer
+                var selectedSupplier = $(this).val();
+        
+                // Make an AJAX request to fetch contact persons for the selected customer
+                $.ajax({
+                    type: 'POST',               // Type of request, POST is used here to send data securely
+                    url: '/get_contact',       // The URL to send the request to, which is a Flask route
+                    data: { supplier_name: selectedSupplier },  // Data sent to the server, key-value pair
+                    success: function (response) {  // Function executed on successful response
+                        // Clear existing options in the contact dropdown
+                        $('#supplier_Contact').empty();
+        
+                        // Add the default option to the contact dropdown
+                        $('#supplier_Contact').append('<option value="">--Select Supplier Contact--</option>');
+        
+                        // Iterate over the response data, which contains contact person names
+                        $.each(response, function (index, contact) {
+                            // Append each contact person as an option in the dropdown
+                            $('#supplier_Contact').append('<option value="' + contact + '">' + contact + '</option>');
+                        });
+                    },
+                    error: function () {  // Function executed if the request fails
+                    }
+                });
+            });
+        </script>
+
+        <script>
+            function sortTable(columnIndex, order) {
+                const table = document.getElementById("dynamic_table_");
+                if (table) {
+                    const rows = Array.from(table.querySelectorAll("tbody tr"));
+                    const sortedRows = rows.sort((a, b) => {
+                        const aText = a.children[columnIndex]?.textContent?.trim().toLowerCase() || '';
+                        const bText = b.children[columnIndex]?.textContent?.trim().toLowerCase() || '';
+            
+                        if (order === "asc") {
+                            return aText.localeCompare(bText);
+                        } else {
+                            return bText.localeCompare(aText);
+                        }
+                    });
+            
+                    // Clear existing rows
+                    table.querySelector("tbody").innerHTML = "";
+                    // Append sorted rows
+                    sortedRows.forEach(row => table.querySelector("tbody").appendChild(row));
+                }
+            }
+            
+            
+        </script>
+
+
+    </body>
+</html>
+{% include "alert.html" %}
+{% extends "uppercase.html"%}

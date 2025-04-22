@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Details</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css" rel="stylesheet" crossorigin="anonymous" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/js/all.min.js" crossorigin="anonymous"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&display=swap" rel="stylesheet">
+        <!-- Bootstrap and jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/css/bootstrap.min.css">
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+      }
+      th {
+        background-color: #f4f4f4;
+      }
+      .filter-section {
+        margin-bottom: 20px;
+      }
+      .filter-section label {
+        margin-right: 10px;
+      }
+      .filter-section input {
+        padding: 5px;
+      }
+      .add-staff-button {
+        background-color: #0056b3;
+        color: #ffffff;
+        width: 100px;
+        height: 40px;
+        font-size: 15px;
+        border: none;
+        border-radius: 10px;
+        border-width: 0px;
+        cursor: pointer;
+      }
+      .add-staff-button:hover {
+        background-color: #004494;
+      }
+      .manage-staff-container {
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    {%include 'header.html'%}
+    
+    <h1>Staff Details</h1>
+    <div class="manage-staff-container">
+      <button
+        class="add-staff-button"
+        onclick="window.location.href='/add-staff'"
+      >
+        + Add
+      </button>
+      
+    </div>
+      <!-- Search Bar -->
+      <div class="mb-3" style="width:300px;margin-left:80%">
+          <input type="text" id="searchInput" class="form-control" placeholder="Search Staff...">
+      </div>
+  
+      <!-- Table -->
+      <div class="table-responsive">
+          <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+              <thead>
+                  <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Role</th>
+                      <th>Username</th>
+                      <th>Password</th>
+                      <th>Action</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {% for record in manage_staff %}
+                  <tr>
+                      <td>{{ loop.index }}</td>
+                      <td class="{% if record[5] == 0 %} text-danger {% endif %}">{{ record[1] }}</td>
+
+                      <td>{{ record[2] }}</td>
+                      <td>{{ record[3] }}</td>
+                      <td>{{ record[4] }}</td>
+                      
+                      
+                      <td>
+                        <a href="/update_staff/{{record.0}}" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#modaledit{{record.0}}">Edit</a>
+                        <a href="/delete_staff/{{record[0]}}" onclick="return confirm('Are you sure you want to delete?')" class="btn btn-danger btn-sm">Delete</a>
+                      </td>
+                  </tr>
+
+
+                  <div id="modaledit{{ record[0] }}" class="modal fade" role="dialog">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h4 class="modal-title">Update Staff</h4>
+                            </div>
+                            <div class="modal-body">
+                                <form action="{{ url_for('update_staff') }}" method="POST">
+                                    <input type="hidden" name="id" value="{{ record[0] }}">
+                
+                                    <!-- Staff Name -->
+                                    <!-- <div class="form-group">
+                                        <label for="staffname">Staff Name</label>
+                                        <input type="text" class="form-control" name="staffname" value="{{ record[1] }}" readonly>
+                                    </div> -->
+
+                                    <!-- <div class="form-group">
+                                      <label>Staff Name</label>
+                                      <select class="form-control" id="staffname" name="staffname">
+                                          {% for branch in employee %}
+                                              <option value="{{ branch[0] }}" {% if branch[0] == record[1] %} selected {% endif %}>{{ branch[0] }}</option>
+                                          {% endfor %}
+                                      </select>
+                                  </div> -->
+                
+                                    <!-- Staff Role -->
+
+                                    <div class="form-group">
+                                      <label for="staffname">Staff Name</label>
+                                      <input type="text" class="form-control" name="staffname" value="{{ record[1] }}" readonly>
+                                  </div>
+                                    <div class="form-group">
+                                        <label for="staffrole">Staff Role</label>
+                                        <input type="text" class="form-control" name="staffrole" value="{{ record[2] }}" readonly>
+                                    </div>
+                
+                                    <!-- Username Dropdown -->
+                                    <div class="form-group">
+                                        <label>Username</label>
+                                        <select class="form-control" id="username" name="username">
+                                            {% for branch in value %}
+                                                <option value="{{ branch[1] }}" {% if branch[1] == record[3] %} selected {% endif %}>
+                                                    {{ branch[1] }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                
+                                    <!-- Password -->
+                                    <div class="form-group">
+                                        <label for="password">Password</label>
+                                        <input type="text" class="form-control" name="password" value="{{ record[4] }}">
+                                    </div>
+
+                                 
+
+                                  <div class="form-group">
+                                    <label>Status</label>
+                                    <select class="form-control" id="status" name="status">
+                                        <option value="">--Select status --</option>
+
+                                        <option value="1" {% if record[5] == "1" %} selected {% endif %}>Open</option>
+                                        <option value="0" {% if record[5] == "0" %} selected {% endif %}>Close</option>
+                                    </select>
+                                </div> 
+                
+                                   
+                
+                                    <button type="submit" class="btn btn-primary">Update</button>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+
+
+                  {% endfor %}
+              </tbody>
+          </table>
+      </div>
+ 
+  
+  <!-- JavaScript for Simple Search -->
+  <script>
+      const searchInput = document.getElementById('searchInput');
+      const tableRows = document.querySelectorAll('#dataTable tbody tr');
+  
+      searchInput.addEventListener('keyup', () => {
+          const filter = searchInput.value.toLowerCase();
+  
+          tableRows.forEach(row => {
+              const rowText = row.textContent.toLowerCase();
+              row.style.display = rowText.includes(filter) ? '' : 'none';
+          });
+      });
+  </script>
+  
+  </body>
+</html>

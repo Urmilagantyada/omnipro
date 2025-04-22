@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Application</title>
+
+    
+
+
+
+    <script>
+        function sortTable(columnIndex, order) {
+            const table = document.getElementById("dataTable");
+            if (table) {
+                const rows = Array.from(table.querySelectorAll("tbody tr"));
+                const sortedRows = rows.sort((a, b) => {
+                    const aText = a.children[columnIndex]?.textContent?.trim().toLowerCase() || '';
+                    const bText = b.children[columnIndex]?.textContent?.trim().toLowerCase() || '';
+        
+                    if (order === "asc") {
+                        return aText.localeCompare(bText);
+                    } else {
+                        return bText.localeCompare(aText);
+                    }
+                });
+        
+                // Clear existing rows
+                table.querySelector("tbody").innerHTML = "";
+                // Append sorted rows
+                sortedRows.forEach(row => table.querySelector("tbody").appendChild(row));
+            }
+        }
+        
+        
+        
+    </script>
+

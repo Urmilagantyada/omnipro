@@ -1,0 +1,68 @@
+### Test the /Manfactured endpoint
+POST http://localhost:5000/Manfactured
+Content-Type: application/json
+
+{
+    "manufacturer_name": "ABC Manufacturing",
+    "remarks": "High priority items",
+    "applications": "Electronics",
+    "productname[]": ["Product1", "Product2"],
+    "addedby[]": ["Employee1", "Employee2"],
+    "date[]": ["2024-10-01", "2024-10-02"]
+}
+###
+
+### Test the /customer_quotes endpoint
+POST http://localhost:5000/customer_quotes
+Content-Type: application/json
+
+{
+    "rfq_number": "RFQ12345",
+    "part_item": "MPN56789",
+    "manfacturename[]": ["SupplierA", "SupplierB"],
+    "Suppliercontact[]": ["contactA@example.com", "contactB@example.com"],
+    "stock[]": ["100", "200"],
+    "mfr_name[]": ["MfrA", "MfrB"],
+    "date_code[]": ["DC2024", "DC2025"],
+    "rfq_date[]": ["2024-09-15", "2024-09-20"],
+    "follow_date[]": ["2024-10-15", "2024-10-20"]
+}
+###
+
+PUT http://localhost:5000/reset_password
+Content-Type: application/json
+
+{
+    "email": "ramisettychaitanya23@gmail.com",
+    "password": "Aeries@1"
+}
+###
+
+
+POST http://localhost:5000/send_otp
+Content-Type: application/json
+
+{
+    "new_password": "Password123!",
+    "confirm_password": "Password123!"
+}
+
+###
+
+POST http://localhost:5000/verify_otp
+Content-Type: application/json
+
+{
+    "otp":"577075"
+}
+
+###
+GET http://localhost:5000/staff/details
+###
+
+POST http://localhost:5000/send_mail
+Content-Type: application/json
+
+{
+    "rfq_no":"48"
+}

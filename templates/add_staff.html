@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Staff</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+
+    <!-- Add Bootstrap CSS -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+
+<style>
+
+    /* Additional styling for the dropdown */
+    #usernameList {
+          border-radius: 5px;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+          border: 1px solid #ccc;
+          background-color: white;
+          margin-top: 5px;
+      }
+  
+      #usernameList .list-group-item {
+          padding: 10px 15px;
+          cursor: pointer;
+          transition: background-color 0.2s ease-in-out;
+      }
+  
+      #usernameList .list-group-item:hover {
+          background-color: #f0f0f0;
+      }
+
+      .select {
+        appearance: auto;
+        -webkit-appearance: auto;
+        -moz-appearance: auto;
+    }
+          </style>
+
+<!-- Add jQuery and Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    
+</head>
+<body>
+    {%include 'header.html'%}
+    <div class="container mt-5">
+      
+        <h1>Add Staff</h1>
+        <form action="/submit-staff" method="POST">
+           
+
+            <div class="mb-3">
+                <label for="staffName" class="form-label"><b>Staff Name:</b></label>
+                <div class="input-group">
+                    <select class="form-control select" id="staffName" name="staffName" required onchange="checkStaffName()">
+                        <option value="" disabled selected>Select Employee</option>
+                        {% for customer in employee %}
+                        <option value="{{ customer[0] }}">{{ customer[0] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div id="staffNameError" class="text-danger"></div>
+            </div>
+          
+          
+            <div class="form-group">
+                <label for="staffRole"><b>Staff Role:</b></label>
+                <select class="form-control" id="staffRole" required disabled>
+                    <option value="Employee">Employee</option>
+                    <!-- Add more options as needed -->
+                </select>
+                <input type="hidden" name="staffRole" value="Employee">
+            </div>
+
+            
+            <div class="form-group">
+                <label for="usernameFilter"><b>Username:</b></label>
+                <button type="button" id="addUsername" data-toggle="modal" data-target="#usernameModal" 
+                    style="background-color: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                    +
+                </button>
+            
+                <!-- Text input field for username -->
+                <input type="text" id="usernameFilter" name="username" class="form-control" placeholder="Enter Username" 
+                    autocomplete="off" required onchange="checkUsername()">
+            
+                <!-- Error message for validation -->
+                <div id="usernameError" class="text-danger"></div>
+            
+                <!-- Dropdown list to display filtered usernames -->
+                <ul id="usernameList" class="list-group" 
+                    style="position: absolute; z-index: 1000; display: none; max-height: 200px; overflow-y: auto; 
+                    width: 400px; border: 1px solid #ccc; border-radius: 5px; background-color: white; 
+                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                    {% for username in value %}
+                    <li class="list-group-item" onclick="selectUsername('{{ username[1] }}')" 
+                        style="cursor: pointer; padding: 10px; border-bottom: 1px solid #eee;">
+                        {{ username[1] }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            
+            <br>
+       
+
+
+
+
+           
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-success">Submit</button>
+        </form>
+    </div>
+
+
+
+    <div class="modal fade" id="usernameModal" tabindex="-1" role="dialog" aria-labelledby="usernameModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="usernameModalLabel">Add New UserName</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="cityForm">
+                        <div class="form-group">
+                            <label for="userName">User Name</label>
+                            <input type="text" class="form-control" id="userName" name="userName" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="saveUsername" class="btn btn-primary">Save Username</button>
+    
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+                          
+    <script>
+        // Convert input to uppercase
+        const userNameInput = document.getElementById('userName');
+        userNameInput.addEventListener('input', () => {
+            userNameInput.value = userNameInput.value.toUpperCase();
+        });
+    
+        // Function to check if a username already exists in the dropdown and list
+        function usernameExists(userName) {
+            var usernameOptions = document.querySelectorAll('#username option');
+            for (var option of usernameOptions) {
+                if (option.value.toUpperCase() === userName.toUpperCase()) {
+                    return true;
+                }
+            }
+            var usernameItems = document.querySelectorAll('#usernameList li');
+            for (var item of usernameItems) {
+                if (item.textContent.toUpperCase() === userName.toUpperCase()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    
+        // Handle saving a new username
+        document.getElementById('saveUsername').addEventListener('click', function () {
+            var userName = document.getElementById('userName').value;
+    
+            if (userName) {
+                if (usernameExists(userName)) {
+                    alert('This username already exists.');
+                    return; // Prevent further action
+                }
+    
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/add_username', true);
+                xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+                xhr.onload = function () {
+                    if (xhr.status === 200) {
+                        var response = JSON.parse(xhr.responseText);
+                        if (response.success) {
+                            // Add the new username to the dropdown
+                            var usernameSelect = document.getElementById('userName');
+                            var newOption = document.createElement("option");
+                            newOption.value = response.user_name;
+                            newOption.text = response.user_name;
+                            usernameSelect.appendChild(newOption);
+    
+                            // Add the new username to the filter list
+                            var usernameList = document.getElementById('usernameList');
+                            var newListItem = document.createElement("li");
+                            newListItem.className = "list-group-item";
+                            newListItem.textContent = response.user_name;
+                            newListItem.style.cursor = "pointer";
+                            newListItem.style.padding = "10px";
+                            newListItem.style.borderBottom = "1px solid #eee";
+                            usernameList.appendChild(newListItem);
+    
+                            // Clear the input and hide the modal
+                            document.getElementById('userName').value = ''; 
+                            $('#usernameModal').modal('hide'); // Hide the modal
+                        }
+                    } else {
+                        console.error('Error adding username:', xhr.responseText);
+                    }
+                };
+                xhr.send('userName=' + encodeURIComponent(userName));
+            } else {
+                alert('Please enter a username');
+            }
+        });
+    
+        // JavaScript to filter username options based on input
+        document.getElementById('usernameFilter').addEventListener('input', function() {
+            var filter = this.value.toLowerCase();
+            var list = document.getElementById('usernameList');
+            var items = list.getElementsByTagName('li');
+    
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var option = item.textContent.toLowerCase();
+    
+                if (option.startsWith(filter)) {
+                    item.style.display = ''; // Show item
+                } else {
+                    item.style.display = 'none'; // Hide item
+                }                    
+            }   
+    
+            // Show the list if there's input; otherwise, show all items
+            if (filter === '') {
+                for (var i = 0; i < items.length; i++) {
+                    items[i].style.display = ''; // Show all items
+                }
+            }
+        });
+    
+        // Handle click on a username item
+        document.getElementById('usernameList').addEventListener('click', function(e) {
+            if (e.target.tagName === 'LI') {
+                document.getElementById('usernameFilter').value = e.target.textContent;
+                document.getElementById('username').value = e.target.textContent; // Set the value of the hidden select field
+                this.style.display = 'none'; // Hide the list after selection
+            }
+        });
+    
+        // Close the dropdown if clicked outside
+        document.addEventListener('click', function(e) {
+            var list = document.getElementById('usernameList');
+            var filter = document.getElementById('usernameFilter');
+    
+            if (!filter.contains(e.target) && !list.contains(e.target)) {
+                list.style.display = 'none';
+            }
+        });
+    
+        // Show the list when the input field is focused
+        document.getElementById('usernameFilter').addEventListener('focus', function() {
+            document.getElementById('usernameList').style.display = 'block';
+        });
+    </script>
+
+
+<script>
+    let isStaffNameValid = true; // Track validation state for staff name
+
+
+    function checkStaffName() {
+        const staffName = document.getElementById('staffName').value;
+        const staffNameError = document.getElementById('staffNameError');
+
+        if (staffName) {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/check_staff_name', true);
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.exists) {
+                        staffNameError.textContent = 'Staff name already exists in the database.';
+                        isStaffNameValid = false;
+                    } else {
+                        staffNameError.textContent = '';
+                        isStaffNameValid = true;
+                    }
+                }
+            };
+            xhr.send('staffName=' + encodeURIComponent(staffName));
+        } else {
+            isStaffNameValid = true;
+        }
+    }
+
+    // Prevent form submission if staff name validation fails
+    document.getElementById('staffForm').addEventListener('submit', function (event) {
+        if (!isStaffNameValid) {
+            event.preventDefault();
+            alert('Please fix the errors before submitting the form.');
+        }
+    });
+</script>
+
+
+<script>
+  let isUsernameValid = true;
+
+// Function to check if the username exists
+function checkUsername() {
+    const usernameFilter = document.getElementById('usernameFilter').value.trim();
+    const usernameError = document.getElementById('usernameError');
+
+    if (usernameFilter) {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/check_username', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                const response = JSON.parse(xhr.responseText);
+                if (response.exists) {
+                    usernameError.textContent = 'Username already exists. Please choose a different username.';
+                    isUsernameValid = false;
+                } else {
+                    usernameError.textContent = '';
+                    isUsernameValid = true;
+                }
+            }
+        };
+        xhr.send('username=' + encodeURIComponent(usernameFilter));
+    } else {
+        usernameError.textContent = 'Please enter a username.';
+        isUsernameValid = false;
+    }
+}
+
+// Function to handle the selection of a username
+function selectUsername(selectedUsername) {
+    document.getElementById('usernameFilter').value = selectedUsername;
+    document.getElementById('usernameList').style.display = 'none';
+    checkUsername();
+}
+
+// Show the username list on focus
+document.getElementById('usernameFilter').addEventListener('focus', function () {
+    document.getElementById('usernameList').style.display = 'block';
+});
+
+// Hide the username list when clicking outside
+document.addEventListener('click', function (event) {
+    if (!event.target.closest('.form-group')) {
+        document.getElementById('usernameList').style.display = 'none';
+    }
+});
+
+// Prevent form submission if username validation fails
+document.getElementById('usernameForm').addEventListener('submit', function (event) {
+    if (!isUsernameValid) {
+        event.preventDefault();
+        alert('Please fix the errors before submitting the form.');
+    }
+});
+    </script>
+
+    
+</body>
+</html>

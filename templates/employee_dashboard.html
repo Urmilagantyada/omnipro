@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>OmniPro Pvt Ltd</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css" rel="stylesheet" crossorigin="anonymous" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/js/all.min.js" crossorigin="anonymous"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&display=swap" rel="stylesheet">
+    </head>
+    <body class="sb-nav-fixed">
+        {% include "header.html" %}
+
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h2 style="color: #20B2AA; margin-left:500px;">EMPLOYEES REPORTS</h2>
+
+                            <div class="d-flex align-items-center">
+                                <form method="GET" action="{{ url_for('employee_dashboard') }}" class="d-flex align-items-center" style="gap: 5px;">
+                                    <label for="filter" class="mr-2" style="margin-right: 10px;">Select Form:</label>
+                                    <select name="filter" id="filter" class="form-control form-control-sm" style="margin-right: 10px;" onchange="this.form.submit();">
+                                        <option value="contacts" {% if filter_column == 'contacts' %}selected{% endif %}>Customers</option>
+                                        <option value="contact" {% if filter_column == 'contact' %}selected{% endif %}>Suppliers</option>
+                                        <option value="manufacturer_product_stock" {% if filter_column == 'manufacturer_product_stock' %}selected{% endif %}>Manufactured</option>
+                                        <option value="opp_rfq" {% if filter_column == 'opp_rfq' %}selected{% endif %}>RFQ</option>
+                                        <option value="purchase_cus" {% if filter_column == 'purchase_cus' %}selected{% endif %}>Customer PO</option>
+                                        <option value="purchase_supp" {% if filter_column == 'purchase_supp' %}selected{% endif %}>Supplier PO</option>
+                                        <option value="customer_invoice" {% if filter_column == 'customer_invoice' %}selected{% endif %}>Customer Invoice</option>
+                                    </select>
+
+                                    {% if filter_column %}
+                                        <label for="search" class="mb-0" style="margin-right: 5px; font-size: 0.85rem;">Select Employee:</label>
+                                        <select name="search" id="search" class="form-control form-control-sm" style="padding: 5px; font-size: 0.85rem; border-radius: 5px;">
+                                            <option value="" disabled selected>Choose an employee</option>
+                                            {% for emp in employees %}
+                                                <option value="{{ emp[0] }}" {% if search_query == emp[0] %}selected{% endif %}>{{ emp[0] }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    {% endif %}
+
+                                    <button type="submit" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.85rem; border-radius: 5px;">
+                                        Search
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        {% if filtered_columns %}
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                {% if filter_column == 'contacts' %}
+                                    <th>S.No</th>
+                                    <th>Customer Name</th>
+                                    <th>Contact_Person_Name</th>
+                                    <th>Contact Number</th>
+                                    <th>Department</th>
+                                    <th>WhatsApp</th>
+                                    <th>Email</th>
+                                    <th>Skype</th>
+                                    <th>Added by</th>
+                                    <th>Date</th>
+
+                                {% elif filter_column == 'contact' %}
+                                    <th>S.No</th>
+                                    <th>Supplier Name</th>
+                                    <th>Contact Person</th>
+                                    <th>Contact Number</th>
+                                    <th>Email</th>
+                                    <th>Skype</th>
+                                    <th>Added By</th>
+                                    <th>Date</th>
+
+                                {% elif filter_column == 'manufacturer_product_stock' %}
+                                    <th scope="col">#</th>
+                                    <th scope="col">Manufacturer Name</th>
+                                    <th scope="col">Product Name</th>
+                                    <th scope="col">Added By</th>
+                                    <th scope="col">Remarks</th>
+                                    <th scope="col">Date</th>
+                                   
+
+                                {% elif filter_column == 'opp_rfq' %}
+                                    <th>#</th>
+                                    <th>RFQ NO</th>
+                                    <th>RFQ Date</th>
+                                    <th>Due Date</th>
+                                    <th>Customer Name</th>
+                                    <th>End Name</th>
+                                    <th>Project</th>
+                                    <th>Applications</th>
+                                    <th>Assigned to</th>
+                                    <th>Customer Contact</th>
+                                    <th>Attachment</th>
+
+                                {% elif filter_column == 'purchase_cus' %}
+                                    <th scope="col">#</th>
+                                    <th scope="col">P.O Date</th>
+                                    <th scope="col">P.O No</th>
+                                    <th scope="col">P.O Recd Date</th>
+                                    <th scope="col">Customer Name</th>
+                                    <th scope="col">Total P.O Value</th>
+                                    <th scope="col">No of Items in P.O</th>
+                                    <th scope="col">P.O Delivery Date</th>
+                                    <th scope="col">Employee Name</th>
+                                    <th scope="col">Customer Contact</th>
+                                    <th scope="col">P.O Remarks</th>
+                                    <th scope="col">P.O Notes</th>
+                                    <th scope="col">Total Remarks</th>
+
+                                {% elif filter_column == 'purchase_supp' %}
+                                    <th scope="col">#</th>
+                                    <th scope="col">Supplier/Vendor P.O Date</th>
+                                    <th scope="col">Supplier/Vendor P.O No</th>
+                                    <th scope="col">Supplier/Vendor Name</th>
+                                    <th scope="col">Supplier/Vendor Contact</th>
+                                    <th scope="col">Supplier/Vendor Total P.O Value</th>
+                                    <th scope="col">No of Items in Supplier/Vendor P.O</th>
+                                    <th scope="col">Supplier/Vendor P.O Delivery Date</th>
+                                    <th scope="col">Employee Name</th>
+                                    <th scope="col">Supplier/Vendor P.O Remarks</th>
+                                    <th scope="col">Supplier/Vendor P.O Notes</th>
+
+                                {% elif filter_column == 'customer_invoice' %}
+                                    <th scope="col">#</th>
+                                    <th scope="col">Customer Name</th>
+                                    <th scope="col">Customer Invoice Date</th>
+                                    <th scope="col">Customer Invoice No</th>
+                                    <th scope="col">REP/Sales</th>
+                                    <th scope="col">Payment Terms</th>
+                                    <th scope="col">Delivery Terms</th>
+                                    <th scope="col">VIA/Freight</th>
+                                    <th scope="col">Ship To</th>
+                                    <th scope="col">Bill To</th>
+                                    <th scope="col">Remarks</th>
+                                    <th scope="col">Terms&Conditions</th>
+                                    <th scope="col">No of Items in Invoice</th>
+                                    <th scope="col">Total Invoice Value</th>
+                                    <th scope="col">Attachment</th>
+                                    <th scope="col">AWB Attachment</th>
+                                    <th scope="col">Invoice status</th>
+                                    <th scope="col">Bank Details</th>
+                                    <th scope="col">Total Remarks</th>
+
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in filtered_columns %}
+                                <tr>
+                                    {% for value in row %}
+                                        <td>{{ value }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+
+        {% include "alert.html" %}
+        {% extends "uppercase.html"%}
+        {% include "sorting.html" %}
+    </body>
+</html>

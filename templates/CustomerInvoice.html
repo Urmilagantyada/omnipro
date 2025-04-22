@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>OmniPro Pvt Ltd</title>
+        <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link href="https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css" rel="stylesheet" crossorigin="anonymous" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/js/all.min.js" crossorigin="anonymous"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Lora:wght@700&display=swap" rel="stylesheet">
+        <style>
+            .sort-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 0;
+                margin: 0;
+                font-size: 16px; /* Adjust the size as needed */
+                color: inherit; /* Use the color of the surrounding text */
+            }
+            
+            .sort-btn:focus {
+                outline: none; /* Remove the focus outline when the button is clicked */
+            }
+            </style>
+            
+    </head>
+    <body class="sb-nav-fixed">
+        {%include "header.html"%}
+        
+                <main>
+                    
+                                    <form action="{{url_for('CustomerInvoice')}}" method="POST" enctype="multipart/form-data">
+                                       
+                                
+                                    <div id="dialog" class="modal">
+                                        <div class="modal-content" style="width:auto; height:max-content">
+                                            <span class="close">&times;</span>
+                                            <h6>Add Customer Invoice Details</h6>
+                                            <form id="studentForm">
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-3">
+                                                        <label for="Customer_Name"><b>Customer Name:</b></label>
+                                                        <select class="form-control" id="Customer_Name" name="Customer_Name" required onchange="checkCustomerName()">
+                                                            <option value="">Select Customer Name</option>
+                                                            {% for customer in customers %}
+                                                                <option value="{{ customer[0] }}">{{ customer[0] }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                        <small id="nameError" class="form-text"></small>
+                                                        <small id="customernameHelp" class="form-text text-muted">Enter a unique Customer Name</small>
+                                                    </div>
+                                                    <div class="form-group col-md-3">
+                                                        <label for="Customerinvoicedate"><b>Customer Invoice Date:</b></label>
+                                                        <input type="date" class="form-control" id="Customerinvoicedate" name="Customerinvoicedate">
+                                                    </div>
+                                                    <div class="form-group col-md-3">
+                                                        <label for="CustomerinvoiceNo"><b>Customer Invoice No:</b></label>
+                                                        <input type="text" class="form-control" id="CustomerinvoiceNo" name="CustomerinvoiceNo">
+                                                    </div>
+
+                                                   
+
+                                                    <div class="form-group col-md-3">
+                                                        <label for="REP/Sales"><b>REP/Sales:</b></label>
+                                                        <select class="form-control" id="REP/Sales" name="REP/Sales" required >
+                                                            <option value="" disabled selected>Select Employee</option>
+                                                            {% for customer in employee %}
+                                                            <option value="{{ customer[0] }}">{{ customer[0] }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+
+
+                                                </div>
+                                                <div class="form-row">
+                                                 
+                                            <div class="form-group col-md-4">
+                                                        <label for="Paymentterms"><b>Payment Terms</b></label>
+                                                        <select class="form-control" id="Paymentterms" name="Paymentterms" required>
+                                                            <option value="" disabled selected>Select Paymentterms</option>
+                                                            {% for customer in payment %}
+                                                            <option value="{{ customer[0] }}">{{ customer[0] }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group col-md-4">
+                                                        <label for="Deliveryterms"><b>Delivery Terms</b></label>
+                                                        <select class="form-control" id="Deliveryterms" name="Deliveryterms" required>
+                                                            <option value="" disabled selected>Select Deliveryterms</option>
+                                                            {% for customer in delivery %}
+                                                            <option value="{{ customer[0] }}">{{ customer[0] }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group col-md-4">
+                                                        <label for="VIA/Freight"><b>VIA/Freight</b></label>
+                                                        <select class="form-control" id="VIA/Freight" name="VIA/Freight" required>
+                                                            <option value="" disabled selected>Select VIA/Freight</option>
+                                                            {% for customer in VIA %}
+                                                            <option value="{{ customer[0] }}">{{ customer[0] }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                   
+                                                    
+                                                </div>
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-6">
+                                                        <label for="shipto"><b>Ship To:</b></label>
+                                                        <textarea class="form-control" id="shipto" name="shipto" required placeholder="Enter ship to" rows="3"></textarea>
+                                                    </div>
+                                                    <div class="form-group col-md-6">
+                                                        <label for="billto"><b>Bill To:</b></label>
+                                                        <textarea class="form-control" id="billto" name="billto" required placeholder="Enter bill to" rows="3"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-6">
+                                                        <label for=" Remarks"><b> Remarks:</b></label>
+                                                        <textarea class="form-control" id=" Remarks" name="Remarks" required placeholder="Enter Remarks" rows="3"></textarea>
+                                                    </div>
+                                                    <div class="form-group col-md-6">
+                                                        <label for="terms"><b>Terms&Conditions:</b></label>
+                                                        <textarea class="form-control" id="terms" name="terms" required placeholder="Enter terms" rows="3"></textarea>
+                                                    </div>
+                                               </div>
+                                               <div class="form-row">
+                                                <!-- <div class="form-group col-md-3">
+                                                    <label for="NoofitemsinP.O"><b>No of Items in Invoice:</b></label>
+                                                    <select class="form-control" id="NoofitemsinP.O" name="NoofitemsinP.O" >
+                                                        <option value="">Select NoofitemsinP.O</option>
+                                                        <option value="NoofitemsinP.O1"> 1</option>
+                                                        <option value="NoofitemsinP.O2"> 2</option>
+                                                        <option value="NoofitemsinP.O3"> 3</option>
+                                                        <option value="NoofitemsinP.O4"> 4</option>
+                                                    </select>
+                                                </div> -->
+
+                                                <div class="form-group col-md-3">
+                                                    <label for="Noofitems"><b>No of Items in Invoice:</b></label>
+                                                    <input type="number" class="form-control" id="Noofitems" name="Noofitems" required>
+                                                </div>
+                                                <div class="form-group col-md-3">
+                                                    <label for="Totalinvoicevalue"><b>Total Invoice Value:</b></label>
+                                                    <input type="text" class="form-control" id="Totalinvoicevalue" name="Totalinvoicevalue" required>
+                                                </div>
+                                                <div class="form-group col-md-3">
+                                                    <label for="Attachment"><b>Attachment:</b></label>
+                                                    <input type="file" class="form-control" id="Attachment" name="Attachment" required>
+                                                </div>
+                                                <div class="form-group col-md-3">
+                                                    <label for="AWBAttachment"><b>AWB Attachment:</b></label>
+                                                    <input type="file" class="form-control" id="AWBAttachment" name="AWBAttachment" required>
+                                                </div>
+                                          </div>
+                                          <div class="form-row">
+                                            <div class="form-group col-md-3">
+                                                <label for="Invoicestatus"><b>Invoice Status:</b></label>
+                                                <select class="form-control" id="Invoicestatus" name="Invoicestatus" required>
+                                                    <option value="Invoicestatus">Select Invoicestatus</option>
+
+                                                    <option value="OPEN">Open</option>
+                                                    <option value="CLOSE"> Close</option>
+                                                    <option value="PENDING"> Pending</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label for="Bankdetails"><b>Bank Details:</b></label>
+                                                <textarea class="form-control" id="Bankdetails" name="Bankdetails" required placeholder="Enter Bankdetails" rows="3"></textarea>
+                                            </div>
+                                        </div>
+                                        
+                                                <div class="containerr">
+                                                    <h5>Add Invoice Items</h5>
+                                                    <table id="productTable">
+                                                        <thead>
+                                                            <tr>
+                                                                <!-- <th>S.No</th> -->
+                                                                <th>P.O No</th>
+                                                                <th>Customer Part No</th>
+                                                                <th>MFR Part No</th>
+                                                                <th>Manufacturer</th>
+                                                                <th>Qty Ordered</th>
+                                                                <th>Qty Shiped</th>
+                                                                <th>Qty B/O</th>
+                                                                <th>Item Unit Price</th>
+                                                                <th>Item Value/Amount </th>
+                                                                <th>Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <!-- Initial row will be inserted here by JavaScript -->
+                                                        </tbody>
+                                                    </table>
+                                                    <button id="addRowBtn">+</button>
+                                                </div>
+                                                <div class="form-row">
+                                                    <div class="form-group col-md-6">
+                                                        <label for="remarks"><b>Remarks:</b></label>
+                                                        <textarea class="form-control" id="remarks" name="total_remarks" required  placeholder="Enter remarks" rows="2"></textarea>
+                                                    </div>
+                                                </div>
+                                                <div style="display: flex; align-items: center;">
+                                                    <button type="submit" class="btn btn-primary" style="width: 100px;">Submit</button>
+                                                    <button type="button" style="width: 100px; margin-left: 10px;" class="btn btn-secondary " id="close_modal">Close</button>
+                                                </div>                                            </form>
+                                       
+                                        </div>
+                                    </div>
+                                
+                                    <div class="card mb-4">
+                                        <div class="card-header" style="padding: 5px 10px; height: 50px;">
+                                            <div class="d-flex justify-content-between align-items-center h-100">
+                                                <!-- Left-side buttons (Add, Contacts, Export) -->
+                                                <div class="d-flex align-items-center" style="gap: 10px;">
+                                                    <button id="addNewBtn" type="button" class="btn btn-primary" 
+                                                            style="padding: 5px 10px; font-size: 0.85rem; border-radius: 5px;">
+                                                        <i class="fas fa-plus"></i> Add
+                                                    </button>
+                                                    <a href="{{ url_for('manage_cus_invoice') }}">
+                                                        <button type="button" class="btn btn-danger" 
+                                                                style="padding: 5px 10px; font-size: 0.85rem; border-radius: 5px;">
+                                                            CUSTOMER INVOICE ITEMS
+                                                        </button>
+                                                    </a>
+                                                    <a href="{{ url_for('export_data') }}">
+                                                        <button type="button" class="btn btn-success" 
+                                                                style="padding: 5px 10px; font-size: 0.85rem; border-radius: 5px;">
+                                                            Export
+                                                        </button>
+                                                    </a>
+                                                </div>
+                                                <h2 style="color: #20B2AA;"> CUSTOMER INVOICE</h2>
+                                                <!-- Right-side Search form -->
+                                                <div class="d-flex align-items-center">
+                                                    <form method="GET" action="{{ url_for('CustomerInvoice') }}" class="d-flex align-items-center" style="gap: 5px;">
+                                                        <label for="filter" class="mr-2" style="margin-right: 10px;">Filter By:</label>
+                                                        <select name="filter" id="filter" class="form-control form-control-sm" style="margin-right: 10px;">
+                                                            <option value="customer_name" {% if filter_column == 'customer_name' %}selected{% endif %}>Customer Name</option>
+                                                            <option value="cust_date" {% if filter_column == 'cust_date' %}selected{% endif %}>Customer Invoice Date	</option>
+                                                            <option value="cust_inv_no" {% if filter_column == 'cust_inv_no' %}selected{% endif %}>Customer Invoice No	</option>
+                                                            <option value="sales" {% if filter_column == 'sales' %}selected{% endif %}>REP/Sales	</option>
+                                                            <option value="pay_terms" {% if filter_column == 'pay_terms' %}selected{% endif %}>Payment Terms</option>
+                                                            <option value="del_terms" {% if filter_column == 'del_terms' %}selected{% endif %}>Delivery Terms</option>
+                                                            <option value="freight" {% if filter_column == 'freight' %}selected{% endif %}>VIA/Freight</option>
+                                                            <option value="ship" {% if filter_column == 'ship' %}selected{% endif %}>Ship To</option>
+                                                            <option value="bill" {% if filter_column == 'bill' %}selected{% endif %}>Bill To</option>
+                                                            <option value="remarks" {% if filter_column == 'remarks' %}selected{% endif %}>Remarks</option>
+                                                            <option value="terms" {% if filter_column == 'terms' %}selected{% endif %}>Terms&Conditions	</option>
+                                                            <option value="NO_items" {% if filter_column == 'NO_items' %}selected{% endif %}>No of Items in Invoice	</option>
+                                                            <option value="inv_value" {% if filter_column == 'inv_value' %}selected{% endif %}>AWB Attachment	</option>
+                                                            <option value="inv_status" {% if filter_column == 'inv_status' %}selected{% endif %}>Invoice status	</option>
+                                                            <option value="bank_details" {% if filter_column == 'bank_details' %}selected{% endif %}>Bank Details	</option>
+
+                                                            <option value="total_remarks" {% if filter_column == 'total_remarks' %}selected{% endif %}>Total Remarks	</option>
+
+                                                        </select>
+                                                        <label for="search" class="mb-0" style="margin-right: 5px; font-size: 0.85rem;">Search:</label>
+                                                        <input type="text" id="search" name="search" value="{{ search_query }}" 
+                                                               class="form-control form-control-sm" style="padding: 5px; font-size: 0.85rem; border-radius: 5px;">
+
+                                                               <label for="from_date" class="mr-2" style="margin-right: 10px;">From Date:</label>
+                                                               <input type="date" id="from_date" name="from_date" class="form-control form-control-sm" style="margin-right: 10px;">
+                                                               <label for="to_date" class="mr-2" style="margin-right: 10px;">To Date:</label>
+                                                               <input type="date" id="to_date" name="to_date" class="form-control form-control-sm">
+                                                               
+
+                                                               
+                                                        <button type="submit" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.85rem; border-radius: 5px;">
+                                                            Search
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col">#</th>
+                                                            <th scope="col">
+                                                                Customer Name
+                                                                <button class="sort-btn" onclick="sortTable(1, 'asc')">▲</button>
+                                                                <button class="sort-btn" onclick="sortTable(1, 'desc')">▼</button>
+                                                            </th>
+                                                           
+                                                            
+                                                            <th scope="col">Customer Invoice Date</th>
+                                                            <th scope="col">Customer Invoice No</th>
+                                                            <th scope="col">REP/Sales</th>
+                                                            <th scope="col">Payment Terms</th>
+                                                            <th scope="col">Delivery Terms</th>
+                                                            <th scope="col">VIA/Freight</th>
+                                                            <th scope="col">Ship To</th>
+                                                            <th scope="col">Bill To</th>
+                                                            <th scope="col">Remarks</th>
+                                                            <th scope="col">Terms&Conditions</th>
+                                                            <th scope="col">No of Items in Invoice</th>
+                                                            <th scope="col">Total Invoice Value</th>
+                                                            <th scope="col">Attachment</th>
+                                                            <th scope="col">AWB Attachment</th>
+                                                            <th scope="col">Invoice status</th>
+                                                            <th scope="col">Bank Details</th>
+                                                            <th scope="col">Total Remarks</th>
+                                                           
+                                                            <th scope="col">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    
+                                                    <tbody>
+                                                        {% for record in customer_invoice %}
+                                                        <tr>
+                                                            <td>{{ loop.index }}</td>
+                                                            <td>{{ record[1] }}</td>
+                                                            <td>{{ record[2] }}</td>
+                                                            <td>{{ record[3] }}</td>
+                                                            <td>{{ record[4] }}</td>
+                                                            <td>{{ record[5] }}</td>
+                                                            <td>{{ record[6] }}</td>
+                                                            <td>{{ record[7] }}</td>
+                                                            <td>{{ record[8] }}</td>
+                                                            <td>{{ record[9] }}</td>
+                                                            <td>{{ record[10] }}</td>
+                                                            <td>{{ record[11] }}</td>
+                                                            <td>{{ record[12] }}</td>
+                                                            <td>{{ record[13] }}</td>
+                                                            <td>
+                                                                <a href="/download/{{ record[14] }}" target="_blank">{{record[14]}}</a>
+                                                            </td>
+                                                            <td>
+                                                                <a href="/download/{{ record[15] }}" target="_blank">{{record[15]}}</a>
+                                                            </td>
+                                                            <td>{{ record[16] }}</td>
+                                                            <td>{{ record[17] }}</td>
+                                                            <td>{{ record[18] }}</td>
+                                                            <!-- <td>{{ record[18] }}</td>
+                                                            <td>{{ record[19] }}</td>
+                                                            <td>{{ record[20] }}</td> -->
+                                                            <!-- <td>{{ record[21] }}</td>
+                                                            <td>{{ record[22] }}</td>
+                                                            <td>{{ record[23] }}</td>
+                                                            <td>{{ record[24] }}</td>
+                                                            <td>{{ record[25] }}</td> -->
+                                                            <td>
+                                                                <a href="/update_invoice/{{record.0}}" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#modaledit{{record.0}}">Edit</a>
+                                                                <a href="/delete_invoice/{{record.0}}" onclick="return confirm('Are Sure Want To Deleted ?')" class="btn btn-danger btn-sm">Delete</a>
+            
+                                                            </td>
+                                                       </tr>
+                                                       <div id="modaledit{{ record[0] }}" class="modal fade" role="dialog">
+                                                        <div class="modal-dialog">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header">
+                                                                    <h4 class="modal-title">Update Customer Invoice</h4>
+                                                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <form action="{{ url_for('update_invoice') }}" method="POST">
+                                                                        <input type="hidden" name="id" value="{{ record[0] }}">
+                                                    
+                                                                        <!-- Customer Name -->
+                                                                        <!-- <div class="form-group">
+                                                                            <label>Customer Name</label>
+                                                                            <select class="form-control" id="Customer_Name" name="Customer_Name">
+                                                                                {% for branch in customers %}
+                                                                                    <option value="{{ branch[0] }}" {% if branch[0] == record[1] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div> -->
+
+                                                                        <div class="form-group ">
+                                                                            <label for="Customer_Name">Customer Name</label>
+                                                                            <input type="text" class="form-control" name="Customer_Name" value="{{ record[1] }}" readonly>
+                                                                        </div>
+                                                    
+                                                                        <!-- Customer Invoice Date -->
+                                                                        <div class="form-group">
+                                                                            <label>Customer Invoice Date</label>
+                                                                            <input type="date" class="form-control" name="Customerinvoicedate" value="{{ record[2] }}">
+                                                                        </div>
+
+                                                                        
+                                                    
+                                                                        <!-- Customer Invoice Number -->
+                                                                        <div class="form-group">
+                                                                            <label>Customer Invoice No</label>
+                                                                            <input type="text" class="form-control" name="CustomerinvoiceNo" value="{{ record[3] }}">
+                                                                        </div>
+                                                    
+                                                                        <!-- REP/Sales -->
+                                                                        <!-- <div class="form-group">
+                                                                            <label>REP/Sales</label>
+                                                                            <select class="form-control" id="REP" name="REP">
+                                                                                <option value="REP1" {% if record[4] == "REP1" %}selected{% endif %}>REP/Sales 1</option>
+                                                                                <option value="REP2" {% if record[4] == "REP2" %}selected{% endif %}>REP/Sales 2</option>
+                                                                                <option value="REP3" {% if record[4] == "REP3" %}selected{% endif %}>REP/Sales 3</option>
+                                                                                <option value="REP4" {% if record[5] == "REP4" %}selected{% endif %}>REP/Sales 4</option>
+
+                                                                            </select>
+                                                                        </div> -->
+
+                                                                        <div class="form-group">
+                                                                            <label> REP/Sales</label>
+                                                                            <!-- <input type="text" class="form-control" name="assignedto" value="{{ record[8] }}"> -->
+                                                                            <select class="form-control" id="REP" name="REP">
+                                                                                {% for branch in employee %}
+                                                                                    <option value="{{ branch[0] }}" {% if branch[0] == record[4] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
+                                                    
+                                                                        <!-- Payment Terms -->
+                                                                        <!-- <div class="form-group">
+                                                                            <label>Payment Terms</label>
+                                                                            <select class="form-control" id="Paymentterms" name="Paymentterms_dropdown">
+                                                                                
+                                                                                <option value="AdvancedTT" {% if record[5] == "AdvancedTT" %}selected{% endif %}>AdvancedTT</option>
+                                                                                <option value="Advanced50" {% if record[5] == "Advanced50" %}selected{% endif %}>Advanced50</option>
+                                                                            </select>
+                                                                        </div> -->
+
+                                                                        <div class="form-group">
+                                                                            <label> Payment Terms</label>
+                                                                            <!-- <input type="text" class="form-control" name="assignedto" value="{{ record[8] }}"> -->
+                                                                            <select class="form-control" id="Paymentterms_dropdown" name="Paymentterms_dropdown">
+                                                                                {% for branch in payment %}
+                                                                                    <option value="{{ branch[0] }}" {% if branch[0] == record[5] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
+                                                    
+                                                                        <!-- Delivery Terms -->
+                                                                        <!-- <div class="form-group">
+                                                                            <label>Delivery Terms</label>
+                                                                            <select class="form-control" id="Deliveryterms" name="Deliveryterms_dropdown">
+                                                                                <option value="EX-WORKS, USA" {% if record[6] == "EX-WORKS, USA" %}selected{% endif %}>EX-WORKS, USA</option>
+                                                                                <option value="EX-WORKS, SINGAPORE" {% if record[6] == "EX-WORKS, SINGAPORE" %}selected{% endif %}>EX-WORKS, SINGAPORE</option>
+                                                                            </select>
+                                                                        </div> -->
+
+                                                                        <div class="form-group">
+                                                                            <label> Delivery Terms</label>
+                                                                            <!-- <input type="text" class="form-control" name="assignedto" value="{{ record[8] }}"> -->
+                                                                            <select class="form-control" id="Deliveryterms_dropdown" name="Deliveryterms_dropdown">
+                                                                                {% for branch in delivery %}
+                                                                                    <option value="{{ branch[0] }}" {% if branch[0] == record[6] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
+                                                    
+                                                                        <!-- VIA/Freight -->
+                                                                        <!-- <div class="form-group">
+                                                                            <label>VIA/Freight</label>
+                                                                            <select class="form-control" id="VIA" name="VIA_dropdown">
+                                                                                <option value="DHL" {% if record[7] == "DHL" %}selected{% endif %}>DHL</option>
+                                                                                <option value="UPS" {% if record[7] == "UPS" %}selected{% endif %}>UPS</option>
+                                                                            </select>
+                                                                        </div> -->
+
+                                                                        <div class="form-group">
+                                                                            <label> VIA/Freight </label>
+                                                                            <!-- <input type="text" class="form-control" name="assignedto" value="{{ record[8] }}"> -->
+                                                                            <select class="form-control" id="VIA_dropdown" name="VIA_dropdown">
+                                                                                {% for branch in VIA %}
+                                                                                    <option value="{{ branch[0] }}" {% if branch[0] == record[7] %} selected {% endif %}>{{ branch[0] }}</option>
+                                                                                {% endfor %}
+                                                                            </select>
+                                                                        </div>
+                                                    
+                                                                        <!-- Ship To -->
+                                                                        <div class="form-group">
+                                                                            <label>Ship To</label>
+                                                                            <input type="text" class="form-control" name="shipto" value="{{ record[8] }}">
+                                                                        </div>
+                                                    
+                                                                        <!-- Bill To -->
+                                                                        <div class="form-group">
+                                                                            <label>Bill To</label>
+                                                                            <input type="text" class="form-control" name="billto" value="{{ record[9] }}">
+                                                                        </div>
+                                                    
+                                                                        <!-- Remarks -->
+                                                                        <div class="form-group">
+                                                                            <label>Remarks</label>
+                                                                            <textarea class="form-control" name="Remarks">{{ record[10] }}</textarea>
+                                                                        </div>
+                                                    
+                                                                        <!-- Terms & Conditions -->
+                                                                        <div class="form-group">
+                                                                            <label>Terms & Conditions</label>
+                                                                            <textarea class="form-control" name="terms">{{ record[11] }}</textarea>
+                                                                        </div>
+                                                    
+                                                                        <!-- No of Items -->
+                                                                        <div class="form-group">
+                                                                            <label>No of Items</label>
+                                                                            <input type="number" class="form-control" name="Noofitems" value="{{ record[12] }}">
+                                                                        </div>
+                                                    
+                                                                        <!-- Total Invoice Value -->
+                                                                        <div class="form-group">
+                                                                            <label>Total Invoice Value</label>
+                                                                            <input type="number" class="form-control" name="Totalinvoicevalue" value="{{ record[13] }}">
+                                                                        </div>
+                                                    
+                                                                        <!-- Invoice Status -->
+                                                                        <div class="form-group">
+                                                                            <label>Invoice Status</label>
+                                                                            <select class="form-control" id="Invoicestatus" name="Invoicestatus_dropdown">
+                                                                                <option value="OPEN" {% if record[16] == "OPEN" %}selected{% endif %}>OPEN</option>
+                                                                                <option value="CLOSE" {% if record[16] == "CLOSE" %}selected{% endif %}>CLOSE</option>
+                                                                                <option value="PENDING" {% if record[16] == "PENDING" %}selected{% endif %}>PENDING</option>
+                                                                            </select>
+                                                                        </div>
+                                                    
+                                                                        <!-- Bank Details -->
+                                                                        <div class="form-group">
+                                                                            <label>Bank Details</label>
+                                                                            <textarea class="form-control" name="Bankdetails">{{ record[17] }}</textarea>
+                                                                        </div>
+                                                    
+                                                                        <!-- Total Remarks -->
+                                                                        <div class="form-group">
+                                                                            <label>Total Remarks</label>
+                                                                            <textarea class="form-control" name="remarks">{{ record[18] }}</textarea>
+                                                                        </div>
+                                                    
+                                                                        <button type="submit" class="btn btn-primary">Update</button>
+                                                                    </form>
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+
+
+
+                                                        {% endfor %}
+                                                        
+                                                        
+                                                       
+                                                       
+                                                        
+                                                    </tbody>
+                                                </table>
+                                        </div>
+                                    
+                                  </form>
+                
+
+                        </main>
+                        {%include "footer.html"%}
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', () => {
+                                const addRowBtn = document.getElementById('addRowBtn');
+                                
+                                addRowBtn.addEventListener('click', function(event) {
+                                    event.preventDefault(); // Prevents the form from being submitted
+                                    // Add your logic here to handle the button click
+                                    console.log('Add button clicked');
+                                });
+                            });
+                        </script>
+
+
+
+                        <script>
+                            document.addEventListener('DOMContentLoaded', () => {
+                                const addRowBtn = document.getElementById('addRowBtn');
+                                const productTable = document.getElementById('productTable').getElementsByTagName('tbody')[0];
+                                let rowCount = 0;
+                            
+                                addRowBtn.addEventListener('click', (event) => {
+                                    event.preventDefault(); // Prevent form submission on adding a row
+                                    addRow();
+                                });
+                            
+                                function addRow() {
+                                    rowCount++;
+                                    const newRow = productTable.insertRow();
+                            
+                                    // Adding cells to the new row
+                                    var cell1 = newRow.insertCell(0);
+                                    var cell2 = newRow.insertCell(1);
+                                    var cell3 = newRow.insertCell(2);
+                                    var cell4 = newRow.insertCell(3);
+                                    var cell5 = newRow.insertCell(4);
+                                    var cell6 = newRow.insertCell(5);
+                                    var cell7 = newRow.insertCell(6);
+                                    var cell8 = newRow.insertCell(7);
+                                    var cell9 = newRow.insertCell(8);
+                                    var cell10 = newRow.insertCell(9);
+                            
+                                    // Insert dynamic content into the cells
+                                    cell1.innerHTML = '<select name="po_no[]" required></select>';
+                                    cell2.innerHTML = '<select name="cust_part_no[]" required></select>';
+                                    cell3.innerHTML = '<select name="mfr_part_no[]" required></select>';
+                                    cell4.innerHTML = '<select name="manufacturer_name[]" required></select>';
+                                    cell5.innerHTML = '<input type="text" name="qty[]"  min="0" class="qty_Ordered" placeholder="Qty Ordered">';
+                                    cell6.innerHTML = '<input type="text" name="qty_ship[]"  min="0" class="qty_Shipped" placeholder="Qty Shipped">';
+                                    cell7.innerHTML = '<input type="text" name="qty_bo[]" min="0" class="qty_b/o" placeholder="Qty B/O">';
+                                    cell8.innerHTML = '<input type="text" name="item_price[]" min="0" class="itemunitprice" placeholder="Item Unit Price">';
+                                    cell9.innerHTML = '<input type="text" name="item_value[]" min="0" class="itemvalue$" placeholder="Item Value $">';
+                                    cell10.innerHTML = '<button class="delete-btn btn-danger">X</button>';
+                            
+                                    // Fetch data for dynamic selects
+                                    fetch('/get_po_no')
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            const dropdownPO_NO = cell1.querySelector('select');
+                                            data.forEach(PO_NO => {
+                                                const option = document.createElement('option');
+                                                option.value = PO_NO;
+                                                option.text = PO_NO;
+                                                dropdownPO_NO.add(option);
+                                            });
+                                        });
+                                    
+                                    fetch('/get_customer_part_no')
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        const dropdownCustomerPartNo = cell2.querySelector('select');
+                                        data.forEach(customer_part_no => {
+                                            const option = document.createElement('option');
+                                            option.value = customer_part_no;
+                                            option.text = customer_part_no;
+                                            dropdownCustomerPartNo.add(option);
+                                        });
+                                    });
+                            
+                                    fetch('/get_part_number')
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        const dropdownPartNo = cell3.querySelector('select');
+                                        data.forEach(partNo => {
+                                            const option = document.createElement('option');
+                                            option.value = partNo;
+                                            option.text = partNo;
+                                            dropdownPartNo.add(option);
+                                        });
+                                    });
+                            
+                                    fetch('/get_man_name')
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        const dropdownManufacturerName = cell4.querySelector('select');
+                                        data.forEach(manufacturerName => {
+                                            const option = document.createElement('option');
+                                            option.value = manufacturerName;
+                                            option.text = manufacturerName;
+                                            dropdownManufacturerName.add(option);
+                                        });
+                                    });
+                            
+                                    // Add event listeners for quantity and price calculations
+                                    var quantityInput = cell5.querySelector('input'); // Quantity requested input
+                                    var priceInput = cell6.querySelector('input');    // Price input
+                                    var itemInput = cell7.querySelector('input');     // Item value input
+                                    var unitPriceInput = cell8.querySelector('input');     // Item value input
+                                    var amountInput = cell9.querySelector('input');     // Item value input
+                                
+                                    // Function to calculate item value based on qty and price
+                                    function calculateItemValue() {
+                                        var quantity = parseFloat(quantityInput.value) || 0; // Parse quantity as a float
+                                        var price = parseFloat(priceInput.value) || 0;       // Parse price as a float
+                                        var itemValue = quantity - price;                    // Calculate item value
+                                
+                                        itemInput.value = itemValue.toFixed(2);              // Set item value with 2 decimal places
+                                    }
+                                
+                                    // Attach input event listeners to recalculate item value on change
+                                    quantityInput.addEventListener('input', calculateItemValue);
+                                    priceInput.addEventListener('input', calculateItemValue);
+                            
+                                    // Add event listeners to price and unitPrice inputs for calculation
+                                    function calculateUnitPrice() {
+                                        var price = parseFloat(priceInput.value) || 0;
+                                        var unitPrice = parseFloat(unitPriceInput.value) || 0;
+                                        var amountValue = price * unitPrice;
+                                        amountInput.value = amountValue.toFixed(2);
+                                    }
+                            
+                                    priceInput.addEventListener('input', calculateUnitPrice);
+                                    unitPriceInput.addEventListener('input', calculateUnitPrice);
+                            
+                                    // Add event listener to the delete button
+                                    const deleteBtn = cell10.querySelector('.delete-btn');
+                                    deleteBtn.addEventListener('click', () => {
+                                        if (confirm('Are you sure you want to remove this row?')) {
+                                            newRow.remove();
+                                        }
+                                    });
+                                }
+                            });
+                            
+
+
+
+
+
+
+                           document.addEventListener('DOMContentLoaded', () => {
+                               const addNewBtn = document.getElementById('addNewBtn');
+                               const modal = document.getElementById('dialog');
+                               const span = document.getElementsByClassName('close')[0];
+                               const form = document.getElementById('studentForm');
+                               const tableBody = document.querySelector('#studentTable tbody');
+                               const entriesSelect = document.getElementById('entriesSelect');
+                               const searchInput = document.getElementById('searchInput');
+                               const pagination = document.getElementById('pagination');
+                           
+                               let students = [];
+                               let currentPage = 1;
+                               let entriesPerPage = 10;
+                           
+                               function renderTable() {
+                                   tableBody.innerHTML = '';
+                                   const filteredStudents = students.filter(student => 
+                                       student.name.toLowerCase().includes(searchInput.value.toLowerCase()) ||
+                                       student.gender.toLowerCase().includes(searchInput.value.toLowerCase()) ||
+                                       student.phoneNumber.toLowerCase().includes(searchInput.value.toLowerCase())
+                                   );
+                                   const totalEntries = filteredStudents.length;
+                                   const totalPages = Math.ceil(totalEntries / entriesPerPage);
+                                   const start = (currentPage - 1) * entriesPerPage;
+                                   const end = start + entriesPerPage;
+                                   const pageStudents = filteredStudents.slice(start, end);
+                           
+                                   pageStudents.forEach(student => {
+                                      
+                                       newRow.querySelector('.deleteBtn').addEventListener('click', function() {
+                                           students = students.filter(s => s !== student);
+                                           renderTable();
+                                       });
+                                   });
+                           
+                                   renderPagination(totalPages);
+                               }
+                           
+                               function renderPagination(totalPages) {
+                                   pagination.innerHTML = '';
+                                   for (let i = 1; i <= totalPages; i++) {
+                                       const button = document.createElement('button');
+                                       button.classList.add('pagination-button');
+                                       button.textContent = i;
+                                       button.addEventListener('click', () => {
+                                           currentPage = i;
+                                           renderTable();
+                                       });
+                                       pagination.appendChild(button);
+                                   }
+                               }
+                           
+                               addNewBtn.onclick = function() {
+                                   modal.style.display = 'block';
+                               }
+                           
+                               span.onclick = function() {
+                                   modal.style.display = 'none';
+                               }
+                           
+                               window.onclick = function(event) {
+                                   if (event.target == modal) {
+                                       modal.style.display = 'none';
+                                   }
+                               }
+                           
+                               
+                           
+                               entriesSelect.addEventListener('change', function() {
+                                   entriesPerPage = parseInt(entriesSelect.value, 10);
+                                   currentPage = 1;
+                                   renderTable();
+                               });
+                           
+                               searchInput.addEventListener('input', function() {
+                                   currentPage = 1;
+                                   renderTable();
+                               });
+                           
+                               renderTable();
+                           });
+                           document.getElementById('uploadForm').addEventListener('submit', function(event) {
+           event.preventDefault(); // Prevent the form from submitting normally
+           var formData = new FormData(this);
+
+           fetch('/upload', {
+               method: 'POST',
+               body: formData
+           })
+           .then(response => response.json())
+           .then(data => {
+               if (data.success) {
+                   document.getElementById('message').innerText = "File uploaded successfully!";
+               } else {
+                   document.getElementById('message').innerText = "File upload failed!";
+               }
+           })
+           .catch(error => {
+               console.error('Error:', error);
+               document.getElementById('message').innerText = "An error occurred!";
+           });
+       });
+                       </script>
+               
+            
+        <script src="https://code.jquery.com/jquery-3.5.1.min.js" crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+        <script src="js/scripts.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js" crossorigin="anonymous"></script>
+        <script src="assets/demo/chart-area-demo.js"></script>
+        <script src="assets/demo/chart-bar-demo.js"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js" crossorigin="anonymous"></script>
+        <script src="https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js" crossorigin="anonymous"></script>
+        <script src="assets/demo/datatables-demo.js"></script>
+        <script>
+            $(document).ready(function() {
+                // Set the active link on page load based on the current URL
+                var currentPath = window.location.pathname;
+                $('.sb-sidenav .nav-link').each(function() {
+                    var linkPath = $(this).attr('href');
+                    if (currentPath.indexOf(linkPath) !== -1) {
+                        $(this).addClass('active');
+                    }
+                });
+        
+                // Update the active link on click
+                $('.sb-sidenav .nav-link').on('click', function() {
+                    $('.sb-sidenav .nav-link').removeClass('active');
+                    $(this).addClass('active');
+                });
+            });
+        </script>
+
+
+
+
+
+
+        <script>
+            function checkCustomerName() {
+                var customername = document.getElementById('Customer_Name').value;
+                if (customername) {
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('POST', '/check_customerInvoice', true);
+                    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+                    xhr.onload = function () {
+                        if (xhr.status === 200) {
+                            var response = JSON.parse(xhr.responseText);
+                            var nameError = document.getElementById('nameError');
+                            var customernameHelp = document.getElementById('customernameHelp');
+            
+                            if (response.exists) {
+                                nameError.textContent = response.message;
+                                nameError.style.color = 'red';
+                                customernameHelp.style.display = 'none';
+                            } else {
+                                nameError.textContent = '';
+                                customernameHelp.textContent = response.message;
+                                customernameHelp.style.color = 'green';
+                                customernameHelp.style.display = 'block';
+                            }
+                        }
+                    };
+                    xhr.send('Customer_Name=' + encodeURIComponent(customername));
+                }
+            }
+            
+        </script>
+    </body>
+
+</html>
+{% include "alert.html" %}
+{%include 'date.html'%}
+{% include "close.html" %}
+
+{% include "sorting.html" %}       
+{% extends "uppercase.html" %}

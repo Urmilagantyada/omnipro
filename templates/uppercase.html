@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Application</title>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('JavaScript Loaded');
+        
+            // Uppercase for most text inputs except specified fields
+            document.querySelectorAll('input[type="text"], textarea').forEach(function (input) {
+                const name = input.name?.toLowerCase();
+                if (
+                    !name.includes('remarks') &&
+                    name !== 'email' &&
+                    name !== 'targetprice' &&
+                    name !== 'particulars' &&
+                    name !== 'issue_particulars' &&
+                    name !== 'information' &&
+                    name !== 'fax' &&
+                    name !== 'comments' &&  
+                    name !== 'terms' &&
+                    name !== 'title'
+                    // Matches lowercase "information"
+                ) {
+                    input.addEventListener('input', function (event) {
+                        event.target.value = event.target.value.toUpperCase();
+                    });
+                }
+            });
+        
+            // Lowercase conversion for email
+            document.querySelectorAll('#email').forEach(function (input) {
+                input.addEventListener('input', function (event) {
+                    event.target.value = event.target.value.toLowerCase();
+                });
+            });
+        
+            // No alteration for specific fields
+            ['remarks', 'particulars', 'issue_particulars', 'targetprice', 'information','fax','comments','terms','title'].forEach(function (field) {
+                document
+                    .querySelectorAll(`input[name*="${field}"], textarea[name*="${field}"]`)
+                    .forEach(function (input) {
+                        input.addEventListener('input', function (event) {
+                            console.log(`${field} input updated:`, event.target.value); // Debugging log
+                        });
+                    });
+            });
+        });
+        
+        
+    </script>
